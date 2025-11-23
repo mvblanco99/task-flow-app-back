@@ -3,7 +3,7 @@ import { HydratedDocument } from 'mongoose';
 
 export type UserDocument = HydratedDocument<User>;
 
-@Schema({ timestamps: true }) // Esto agrega createdAt y updatedAt automáticamente
+@Schema({ timestamps: true }) 
 export class User {
   @Prop({ required: true, unique: true })
   email: string;

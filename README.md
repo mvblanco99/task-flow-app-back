@@ -25,74 +25,170 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
-## Project setup
+**Task Flow API (Backend)**
 
-```bash
-$ pnpm install
+Backend para la prueba técnica "Task Flow" — API REST construida con NestJS + Mongoose (MongoDB) que implementa autenticación JWT y CRUD de tareas.
+
+Contenido de este README:
+- Requisitos
+- Variables de entorno
+- Instalación y ejecución (local y con Docker)
+- Comandos útiles
+- Endpoints principales
+- Ejemplos rápidos (registro/login)
+- Ejecutar tests E2E
+- Solución de problemas comunes
+
+----------------------------------------
+
+Requisitos
+-- Node.js 18+ (recomendado)
+-- pnpm (gestor de paquetes usado en este repo)
+-- Docker (opcional, para levantar MongoDB y la API en contenedores)
+
+
+Variables de entorno
+Copiar ` .env.example ` a ` .env ` y configurar los valores. Variables importantes:
+
+- `PORT` (por defecto 3000)
+- `BASE_URL` (p. ej. `http://localhost:3000`)
+- `DATABASE_URL` (cadena de conexión MongoDB — requerida)
+- `JWT_SECRET` (secreto para firmar los tokens JWT — requerida)
+
+Ejemplo mínimo (.env):
+
+```
+PORT=3000
+BASE_URL=http://localhost:3000
+DATABASE_URL=mongodb://root:password_ejemplo@localhost:27017/task-manager?authSource=admin
+JWT_SECRET=ClaveSecretaDeEjemplo
 ```
 
-## Compile and run the project
+Nota: hay un fichero ` .env.example ` en la raíz con valores de ejemplo para desarrollo.
 
-```bash
-# development
-$ pnpm run start
 
-# watch mode
-$ pnpm run start:dev
+Instalación (local)
+1. Clona el repositorio (ya está en tu carpeta si trabajas aquí):
 
-# production mode
-$ pnpm run start:prod
+```powershell
+cd C:\ruta\a\task-flow-app-back
 ```
 
-## Run tests
+2. Copiar ejemplo de .env y ajustar si es necesario:
 
-```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+```powershell
+copy .env.example .env
 ```
 
-## Deployment
+3. Instalar dependencias (pnpm):
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+```powershell
+pnpm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
 
-## Resources
+Ejecución en desarrollo (con MongoDB local o remoto)
 
-Check out a few resources that may come in handy when working with NestJS:
+Si ya tienes MongoDB corriendo y `DATABASE_URL` apunta a él:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```powershell
+pnpm run start:dev
+```
 
-## Support
+La API quedará disponible en `http://localhost:3000`.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
 
-## Stay in touch
+Ejecución con Docker (recomendado para desarrollo aislado)
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+1. Asegúrate de tener `docker` y `docker-compose` instalados.
+2. Copia `.env.example` a `.env` y ajusta las credenciales si quieres.
 
-## License
+3. Levanta los servicios (MongoDB + API):
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```powershell
+copy .env.example .env
+docker compose up -d --build
+```
+
+Este proyecto incluye `docker-compose.yml` que define un servicio `mongo-db` y `api`. El servicio `api` usa el `Dockerfile` incluido y expondrá el puerto `3000`.
+
+Comandos útiles
+- Build de producción:
+  - `pnpm run build`
+- Ejecutar en producción (desde `dist`):
+  - `pnpm run start:prod`
+- Lint y formato:
+  - `pnpm run lint`
+  - `pnpm run format`
+- Tests:
+  - `pnpm run test` (unitarios)
+  - `pnpm run test:e2e` (E2E)
+
+
+Documentación API (Swagger)
+Al arrancar la aplicación, la documentación Swagger está disponible en:
+
+```
+http://localhost:3000/docs
+```
+
+Endpoints principales
+
+Autenticación
+- `POST /auth/register` — Registrar usuario (body: `email`, `password`, `name`)
+- `POST /auth/login` — Login (body: `email`, `password`)
+- `GET /auth/profile` — Perfil del usuario (protegido)
+
+Tareas (requieren header `Authorization: Bearer <token>`)
+- `GET /tasks` — Obtener tareas del usuario (admite query `status`, `limit`, `offset`)
+- `POST /tasks` — Crear tarea (`title`, `description?`, `status?`, `priority?`, `dueDate?`)
+- `GET /tasks/:id` — Obtener tarea por id
+- `PATCH /tasks/:id` — Actualizar tarea
+- `DELETE /tasks/:id` — Eliminar tarea
+
+
+Ejemplos rápidos (curl)
+
+1) Registro:
+
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"dev@example.com","password":"Password123","name":"Dev"}'
+```
+
+Respuesta esperada: `{ user: { email, name }, token }`.
+
+2) Login:
+
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"dev@example.com","password":"Password123"}'
+```
+
+Respuesta: `{ user: { email, name }, token }`. Usa el `token` en `Authorization: Bearer <token>` para las rutas protegidas.
+
+
+Ejecutar tests E2E
+
+Los tests E2E requieren una instancia de MongoDB disponible. Recomendación rápida:
+
+```powershell
+docker compose up -d mongo-db
+pnpm run test:e2e
+```
+
+O si usas `docker compose up -d --build` (levanta mongo + api) y luego en otro terminal ejecutas los tests.
+
+
+Solución de problemas comunes
+- `Config validation error: ...` — Faltan variables de entorno obligatorias (p. ej. `DATABASE_URL`, `JWT_SECRET`). Copia `.env.example` y edítalo.
+- `ECONNREFUSED` al conectar a Mongo — Verifica que `DATABASE_URL` apunta a un Mongo activo; si usas Docker, revisa `docker compose ps`.
+- Errores en el build de Docker — Asegúrate de que `pnpm` está disponible en la imagen (el `Dockerfile` ya instala `pnpm`).
+
+
+Notas técnicas y buenas prácticas
+- Hashing: este proyecto usa `bcrypt` para almacenar contraseñas.
+- Validación: `class-validator` y `ValidationPipe` global están activados.
+- Auth: JWT con expiración configurada en el módulo `Auth`.

@@ -14,7 +14,7 @@ export class TasksController {
   @ApiOperation({ summary: 'Create a new task' })
   create(
     @Body() createTaskDto: CreateTaskDto,
-    @GetUser('_id') userId: string // Obtenemos solo el ID del usuario logueado
+    @GetUser('_id') userId: string 
   ) {
     return this.tasksService.create(createTaskDto, userId);
   }
